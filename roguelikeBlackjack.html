@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prestige Blackjack</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div id="version-info">version 1.10-stable (Build req-69a6)</div>
+
+    <div id="high-score-panel">
+        <div class="label">You once had this much money:</div>
+        <div class="score">€<span id="high-score-val">200</span></div>
+        <button class="therapy-btn" onclick="goIntoTherapy()">Go into therapy</button>
+    </div>
+
+    <div id="god-mode-panel">
+        <h4>Dev Tools</h4>
+        <button onclick="debugModifyBalance(100)">+ €100</button>
+        <button onclick="debugModifyBalance(1000)">+ €1K</button>
+        <button onclick="debugModifyBalance(10000)">+ €10K</button>
+        <button onclick="debugModifyBalance(-500)">- €500</button>
+        <button class="close-btn" onclick="closeGodMode()">Close</button>
+    </div>
+
+    <div id="end-screen">
+        <div id="end-screen-text"></div>
+        <button id="end-screen-btn"></button>
+    </div>
+
+    <div id="game-board">
+
+        <button id="prestige-btn" onclick="upgradeTable()">Move to Higher Stakes Table!</button>
+        <h2 id="table-name">Base Table</h2>
+
+        <div class="stats">
+            <span class="balance-wrapper">
+                Balance: €<span id="balance">200</span>
+                <span id="balance-diff" class="balance-diff"></span>
+            </span>
+            <button class="reset-btn" onclick="resetBankroll(false)">Reset</button>
+            <span>Bet: €<span id="bet-amount">0</span></span>
+        </div>
+
+        <div class="hand-section">
+            <h3>Dealer (<span id="dealer-score">?</span>)</h3>
+            <div id="dealer-hand" class="hand"></div>
+        </div>
+
+        <div class="hand-section">
+            <h3>Player</h3>
+            <div id="player-hand-wrapper" class="hand-container-flex"></div>
+        </div>
+
+        <div id="message-container">
+            <div id="message">Place your bet to start</div>
+        </div>
+
+        <div class="controls" id="betting-controls">
+            <div id="fixed-bets"></div>
+            <div class="custom-bet-container" id="custom-bet-wrapper">
+                <input type="text" id="custom-bet-input" placeholder="Custom Bet">
+                <button onclick="placeCustomBet()">Bet</button>
+            </div>
+            <div id="desperation-controls" style="display: none;">
+                <button onclick="goAllIn()">Go All In</button>
+                <button onclick="walkAway()">Walk Away</button>
+            </div>
+        </div>
+
+        <div class="controls" id="action-controls" style="display: none;">
+            <button onclick="hit()">Hit</button>
+            <button onclick="stand()">Stand</button>
+            <button id="btn-double" onclick="doubleDown()">Double Down</button>
+            <button id="btn-split" onclick="splitHand()">Split</button>
+        </div>
+
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
