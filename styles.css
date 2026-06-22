@@ -211,3 +211,81 @@ button:disabled { border-color: #40916c; color: #40916c; cursor: not-allowed; ba
 #god-mode-panel button:hover { background: #f1c40f; color: #1b4332; }
 #god-mode-panel .close-btn { border-color: #e63946; color: #e63946; margin-top: 10px; }
 #god-mode-panel .close-btn:hover { background: #e63946; color: #fff; }
+
+/* ===== Responsive / Mobile ===== */
+@media (max-width: 768px) {
+    body {
+        display: block;            /* stop vertical centering so panels can stack */
+        min-height: 100vh;
+    }
+
+    /* High score panel becomes a compact bar in normal flow at the top */
+    #high-score-panel {
+        position: static;
+        max-width: none;
+        width: auto;
+        margin: 0 0 1rem 0;
+        padding: 0.75rem 1rem;
+        border-radius: 0 0 12px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.5rem 0.75rem;
+        text-align: left;
+    }
+    #high-score-panel .label { margin-bottom: 0; font-size: 0.8rem; }
+    #high-score-panel .score { font-size: 1.2rem; }
+    .therapy-btn { width: auto; margin-top: 0; flex: 0 0 auto; }
+
+    /* Board fills the screen with comfortable padding */
+    #game-board {
+        max-width: none;
+        width: 100%;
+        margin: 0 auto;
+        padding: 1.25rem 1rem 2rem;
+        border-radius: 0;
+        box-sizing: border-box;
+    }
+
+    #table-name { font-size: 1.25rem; margin-bottom: 1rem; }
+
+    .stats {
+        flex-wrap: wrap;
+        gap: 0.4rem 0.75rem;
+        font-size: 0.95rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .hand-section { margin-bottom: 1.25rem; }
+
+    /* Smaller cards so a full hand fits on a phone */
+    .card { width: 46px; height: 66px; font-size: 1.1rem; }
+    .hand { gap: 8px; min-height: 66px; }
+    .hand-container-flex { gap: 10px; }
+
+    /* Controls wrap and tap targets stay large enough */
+    .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+    #fixed-bets { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+    button { margin: 0; padding: 0.65rem 1rem; font-size: 0.9rem; }
+    .custom-bet-container { width: 100%; }
+    .custom-bet-container input { flex: 1; width: auto; min-width: 0; }
+
+    /* God mode panel becomes a centered modal instead of a left rail */
+    #god-mode-panel {
+        top: 50%;
+        left: 50%;
+        right: auto;
+        transform: translate(-50%, -50%);
+        width: calc(100% - 40px);
+        max-width: 320px;
+    }
+
+    #end-screen { font-size: 1.8rem; }
+}
+
+@media (max-width: 360px) {
+    .card { width: 40px; height: 58px; font-size: 1rem; }
+    #game-board { padding: 1rem 0.75rem 1.5rem; }
+    button { padding: 0.55rem 0.8rem; font-size: 0.85rem; }
+}
