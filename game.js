@@ -20,6 +20,7 @@ let gameOver = true;
 
 const suits = ["Hearts", "Diamonds", "Clubs", "Spades"];
 const values = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"];
+const SUITS = ["\u2660", "\u2665", "\u2663", "\u2666"];
 
 const prestigeConfig = [
     { level: 0, minBet: 10, bets: [10, 25, 50], goal: 1000, name: "Base Table" },
@@ -457,7 +458,12 @@ function createCardElement(card) {
     if (card.suit === "Hearts" || card.suit === "Diamonds") {
         div.classList.add('red');
     }
-    div.innerText = `${card.value}${getSuitSymbol(card.suit)}`;
+    const sym = getSuitSymbol(card.suit);
+    const index = `${card.value}<em>${sym}</em>`;
+    div.innerHTML = `<span class="idx">${index}</span>` +
+                    `<span class="pip">${sym}</span>` +
+                    `<span class="idx idx-br">${index}</span>` +
+                    `<span class="face">${card.value}${sym}</span>`;
     return div;
 }
 
@@ -475,6 +481,186 @@ function showMessage(msg, type) {
     if (type !== "default") msgEl.classList.add('result-message', type);
 }
 
+/* ---------------- animated suit background ---------------- */
+function buildBackground() {
+    const bg = document.getElementById('bg');
+    const cell = window.innerWidth < 620 ? 60 : 74;
+    const rows = Math.ceil(window.innerHeight / cell) + 1;
+    const per = Math.ceil(window.innerWidth / cell) + 4;
+    let html = '';
+    for (let r = 0; r < rows; r++) {
+        let track = '';
+        for (let i = 0; i < per; i++) {
+            const suit = SUITS[(i + r) % 4];
+            const red = suit === "\u2665" || suit === "\u2666";
+            track += `<span${red ? ' class="r"' : ''}>${suit}</span>`;
+        }
+        html += `<div class="bg-row" style="--dur:${68 + (r % 5) * 15}s;--dir:${r % 2 ? 'reverse' : 'normal'}">` +
+                `<span class="bg-track">${track}</span><span class="bg-track">${track}</span></div>`;
+    }
+    bg.style.setProperty('--cell', `${cell}px`);
+    bg.innerHTML = html;
+}
+
+// Rebuild on resize, but only once the user has stopped dragging.
+let bgResizeTimer;
+window.addEventListener('resize', () => {
+    clearTimeout(bgResizeTimer);
+    bgResizeTimer = setTimeout(buildBackground, 200);
+});
+
+/* ---------------- settings ---------------- */
+const THEMES = [
+    { id: 'felt',     name: 'Felt',     swatch: '#0b5227' },
+    { id: 'midnight', name: 'Midnight', swatch: '#1b2c5e' },
+    { id: 'bordeaux', name: 'Bordeaux', swatch: '#6d1c25' }
+];
+
+const defaultSettings = { theme: 'felt', cardSize: 100, bgAnim: true, simpleCards: false, reduceMotion: false };
+let settings = Object.assign({}, defaultSettings);
+
+function loadSettings() {
+    try {
+        const saved = JSON.parse(localStorage.getItem('blackjackSettings') || '{}');
+        settings = Object.assign({}, defaultSettings, saved);
+    } catch (e) {
+        settings = Object.assign({}, defaultSettings);
+    }
+}
+
+function saveSettings() {
+    localStorage.setItem('blackjackSettings', JSON.stringify(settings));
+}
+
+// Push the current settings into the document, then mirror them in the panel.
+function applySettings() {
+    document.documentElement.setAttribute('data-theme', settings.theme);
+    document.documentElement.style.setProperty('--card-scale', settings.cardSize / 100);
+
+    document.body.classList.toggle('no-bg-anim', !settings.bgAnim);
+    document.body.classList.toggle('simple-cards', settings.simpleCards);
+    document.body.classList.toggle('reduce-motion', settings.reduceMotion);
+
+    document.querySelectorAll('.theme-opt').forEach(btn => {
+        btn.setAttribute('aria-pressed', btn.dataset.theme === settings.theme);
+    });
+
+    const slider = document.getElementById('opt-card-size');
+    slider.value = settings.cardSize;
+    slider.style.setProperty('--fill', `${(settings.cardSize - 80) / 50 * 100}%`);
+    document.getElementById('card-size-val').innerText = `${settings.cardSize}%`;
+
+    document.getElementById('opt-bg-anim').checked = settings.bgAnim;
+    document.getElementById('opt-simple').checked = settings.simpleCards;
+    document.getElementById('opt-motion').checked = settings.reduceMotion;
+
+    saveSettings();
+}
+
+function buildSettingsPanel() {
+    const grid = document.getElementById('theme-grid');
+    grid.innerHTML = '';
+    THEMES.forEach(theme => {
+        const btn = document.createElement('button');
+        btn.className = 'theme-opt';
+        btn.dataset.theme = theme.id;
+        btn.innerHTML = `<span class="swatch" style="background:${theme.swatch}"></span>${theme.name}`;
+        btn.onclick = () => { settings.theme = theme.id; applySettings(); };
+        grid.appendChild(btn);
+    });
+
+    const slider = document.getElementById('opt-card-size');
+    slider.oninput = () => { settings.cardSize = parseInt(slider.value); applySettings(); };
+
+    document.getElementById('opt-bg-anim').onchange = e => { settings.bgAnim = e.target.checked; applySettings(); };
+    document.getElementById('opt-simple').onchange = e => { settings.simpleCards = e.target.checked; applySettings(); };
+    document.getElementById('opt-motion').onchange = e => { settings.reduceMotion = e.target.checked; applySettings(); };
+}
+
+function cycleTheme() {
+    const next = (THEMES.findIndex(t => t.id === settings.theme) + 1) % THEMES.length;
+    settings.theme = THEMES[next].id;
+    applySettings();
+}
+
+function toggleOption(key) {
+    settings[key] = !settings[key];
+    applySettings();
+}
+
+/* ---------------- overlay layers ---------------- */
+function syncBackdrop() {
+    const open = document.body.classList.contains('settings-open') ||
+                 document.body.classList.contains('rules-open');
+    document.body.classList.toggle('layer-open', open);
+}
+
+function openSettings()  { document.body.classList.add('settings-open'); syncBackdrop(); }
+function closeSettings() { document.body.classList.remove('settings-open'); syncBackdrop(); }
+function toggleSettings() {
+    document.body.classList.toggle('settings-open');
+    syncBackdrop();
+}
+
+function openRules()  { document.body.classList.add('rules-open'); syncBackdrop(); }
+function closeRules() { document.body.classList.remove('rules-open'); syncBackdrop(); }
+
+// Escape closes the deepest thing that is open, and otherwise toggles settings.
+function closeTopLayer() {
+    if (document.body.classList.contains('rules-open')) { closeRules(); return true; }
+    if (document.getElementById('god-mode-panel').style.display === 'flex') { closeGodMode(); return true; }
+    if (document.body.classList.contains('settings-open')) { closeSettings(); return true; }
+    return false;
+}
+
+/* ---------------- keyboard ---------------- */
+function handleKey(e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+
+    if (e.key === 'Escape') {
+        e.preventDefault();
+        if (typing) document.activeElement.blur();
+        if (!closeTopLayer()) openSettings();
+        return;
+    }
+    if (typing) return;                       // let the custom-bet field have its keys
+
+    const betting = document.getElementById('betting-controls').style.display !== 'none';
+    const tier = prestigeConfig[prestigeLevel];
+    const desperate = document.getElementById('desperation-controls').style.display === 'block';
+
+    switch (e.key.toLowerCase()) {
+        // Table actions
+        case 'h': if (!gameOver) { e.preventDefault(); hit(); } break;
+        case 's': if (!gameOver) { e.preventDefault(); stand(); } break;
+        case 'd': if (!gameOver && !document.getElementById('btn-double').disabled) { e.preventDefault(); doubleDown(); } break;
+        case 'p': if (!gameOver && !document.getElementById('btn-split').disabled) { e.preventDefault(); splitHand(); } break;
+
+        // Betting
+        case '1': case '2': case '3':
+            if (betting && !desperate) { e.preventDefault(); placeBet(tier.bets[parseInt(e.key) - 1]); }
+            break;
+        case 'a': if (desperate) { e.preventDefault(); goAllIn(); } break;
+        case 'w': if (desperate) { e.preventDefault(); walkAway(); } break;
+
+        // Settings
+        case 't': e.preventDefault(); cycleTheme(); break;
+        case 'b': e.preventDefault(); toggleOption('bgAnim'); break;
+        case 'c': e.preventDefault(); toggleOption('simpleCards'); break;
+        case 'm': e.preventDefault(); toggleOption('reduceMotion'); break;
+        case 'r': e.preventDefault(); openRules(); break;
+        case 'n': e.preventDefault(); closeSettings(); resetBankroll(false); break;
+    }
+}
+
+document.addEventListener('keydown', handleKey);
+
 // --- Boot -------------------------------------------------------------------
+loadSettings();
+buildSettingsPanel();
+applySettings();
+buildBackground();
 initTable();
 updateUI();

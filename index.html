@@ -3,10 +3,51 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prestige Blackjack</title>
+
+    <title>Prestige Blackjack — A Roguelike Take on 21</title>
+    <meta name="description" content="A light roguelike take on blackjack. Climb a ladder of higher-stakes tables, chase your all-time high score, and try not to gamble your way to zero. Free in your browser, no account needed.">
+    <meta name="author" content="reynikg">
+    <meta name="theme-color" content="#1b4332">
+    <link rel="canonical" href="https://reynikg.github.io/roguelike-blackjack/">
+
+    <!-- Favicons / app icons -->
+    <link rel="icon" href="images/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
+    <link rel="manifest" href="images/site.webmanifest">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Prestige Blackjack">
+    <meta property="og:title" content="Prestige Blackjack — A Roguelike Take on 21">
+    <meta property="og:description" content="Climb the tables, chase the high score — free in your browser, no account needed.">
+    <meta property="og:url" content="https://reynikg.github.io/roguelike-blackjack/">
+    <meta property="og:image" content="https://reynikg.github.io/roguelike-blackjack/images/og-image.png">
+    <meta property="og:image:secure_url" content="https://reynikg.github.io/roguelike-blackjack/images/og-image.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Prestige Blackjack — a worn playing card showing a crowned skull over the number 21, on a green felt table.">
+    <meta property="og:locale" content="en_US">
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Prestige Blackjack — A Roguelike Take on 21">
+    <meta name="twitter:description" content="Climb the tables, chase the high score — free in your browser, no account needed.">
+    <meta name="twitter:image" content="https://reynikg.github.io/roguelike-blackjack/images/og-image.png">
+    <meta name="twitter:image:alt" content="Prestige Blackjack — a worn playing card showing a crowned skull over the number 21, on a green felt table.">
+
+    <!-- Display type: condensed grotesque to echo the logo lettering -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+
+    <div id="bg" aria-hidden="true"></div>
 
     <div id="version-info">version 1.11-stable (Build req-69a6)</div>
 
@@ -65,18 +106,110 @@
                 <button onclick="placeCustomBet()">Bet</button>
             </div>
             <div id="desperation-controls" style="display: none;">
-                <button onclick="goAllIn()">Go All In</button>
-                <button onclick="walkAway()">Walk Away</button>
+                <button onclick="goAllIn()">Go <u>A</u>ll In</button>
+                <button onclick="walkAway()"><u>W</u>alk Away</button>
             </div>
         </div>
 
         <div class="controls" id="action-controls" style="display: none;">
-            <button onclick="hit()">Hit</button>
-            <button onclick="stand()">Stand</button>
-            <button id="btn-double" onclick="doubleDown()">Double Down</button>
-            <button id="btn-split" onclick="splitHand()">Split</button>
+            <button onclick="hit()"><u>H</u>it</button>
+            <button onclick="stand()"><u>S</u>tand</button>
+            <button id="btn-double" onclick="doubleDown()"><u>D</u>ouble Down</button>
+            <button id="btn-split" onclick="splitHand()">S<u>p</u>lit</button>
         </div>
 
+    </div>
+
+
+    <!-- Settings rail -->
+    <div id="side-rail">
+        <button id="settings-btn" onclick="toggleSettings()" aria-label="Settings" title="Settings (Esc)">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+                 stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3.1"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+        </button>
+    </div>
+
+    <div id="overlay-backdrop" onclick="closeTopLayer()"></div>
+
+    <!-- Settings -->
+    <aside id="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <header class="panel-head">
+            <h2 id="settings-title">Settings</h2>
+            <button class="icon-btn" onclick="closeSettings()" aria-label="Close settings">&times;</button>
+        </header>
+
+        <section class="settings-group">
+            <h3 class="settings-label">Theme</h3>
+            <div class="theme-grid" id="theme-grid"></div>
+        </section>
+
+        <section class="settings-group">
+            <h3 class="settings-label">Card size <span class="settings-value" id="card-size-val">100%</span></h3>
+            <input type="range" id="opt-card-size" min="80" max="130" step="5" value="100"
+                   aria-label="Card size">
+        </section>
+
+        <section class="settings-group">
+            <h3 class="settings-label">Options</h3>
+            <label class="opt"><input type="checkbox" id="opt-bg-anim"><span>Animated <u>b</u>ackground</span></label>
+            <label class="opt"><input type="checkbox" id="opt-simple"><span>Simplified <u>c</u>ards</span></label>
+            <label class="opt"><input type="checkbox" id="opt-motion"><span>Reduce <u>m</u>otion</span></label>
+        </section>
+
+        <section class="settings-group panel-actions">
+            <button onclick="openRules()"><u>R</u>ules</button>
+            <button onclick="closeSettings(); resetBankroll(false)"><u>N</u>ew match</button>
+        </section>
+
+        <section class="settings-group">
+            <h3 class="settings-label">Keyboard</h3>
+            <dl class="keymap">
+                <dt>H</dt><dd>hit</dd>
+                <dt>S</dt><dd>stand</dd>
+                <dt>D</dt><dd>double down</dd>
+                <dt>P</dt><dd>split</dd>
+                <dt>1&ndash;3</dt><dd>quick bets</dd>
+                <dt>A</dt><dd>go all in</dd>
+                <dt>W</dt><dd>walk away</dd>
+                <dt>T</dt><dd>cycle table felt</dd>
+                <dt>B</dt><dd>background animation</dd>
+                <dt>C</dt><dd>simplified cards</dd>
+                <dt>M</dt><dd>reduce motion</dd>
+                <dt>R</dt><dd>rules</dd>
+                <dt>N</dt><dd>new match</dd>
+                <dt>Esc</dt><dd>settings &mdash; or close what is open</dd>
+            </dl>
+        </section>
+
+        <p class="panel-foot">Prestige Blackjack &middot; v1.11</p>
+    </aside>
+
+    <!-- Rules -->
+    <div id="rules-modal" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+        <header class="panel-head">
+            <h2 id="rules-title">Rules</h2>
+            <button class="icon-btn" onclick="closeRules()" aria-label="Close rules">&times;</button>
+        </header>
+        <div class="rules-body">
+            <p>Beat the dealer without going over 21. Aces count 11 or 1, whichever keeps
+               you under; face cards are 10. The dealer draws until reaching 17.
+               A natural blackjack pays 3:2.</p>
+            <h4>Each round</h4>
+            <ul>
+                <li><b>Hit</b> &mdash; draw another card.</li>
+                <li><b>Stand</b> &mdash; end your turn and let the dealer play.</li>
+                <li><b>Double Down</b> &mdash; double the bet, take one card, then stand.</li>
+                <li><b>Split</b> &mdash; two cards of equal value become two hands, each with
+                    its own matching bet.</li>
+            </ul>
+            <h4>Climbing</h4>
+            <p>Clear a table&rsquo;s goal and a prestige button appears: move up to bigger
+               minimums and bigger goals. Fall below the table minimum and you may go all
+               in or walk away. Hit zero and the run is over.</p>
+        </div>
     </div>
 
     <script src="game.js"></script>
